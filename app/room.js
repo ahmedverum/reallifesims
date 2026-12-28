@@ -820,10 +820,12 @@ float grain(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00
 vec4 finish(vec4 c) {   // uExp below zero: leave the light as it is (used when the room takes a picture of itself for reflections)
   if (uExp < 0.) return vec4(min(c.rgb, vec3(30.)), 1.); vec2 q = gl_FragCoord.xy / uSize * 2. - 1.; vec3 e = film(c.rgb * uExp * uWhite * (1. - uCorner * dot(q, q) * .5)); return vec4(e + (grain(gl_FragCoord.xy + uSeed * 7.3) - .5) / 255., c.a); }
 `.replace('FILM_CONTRAST', '1.52').replace('FILM_COLOUR', '1.2');
-const dressed = new WeakSet();
+const dressed = new WeakSet(); let usual = null;
+// a mirror draws the room once more: as plain light, and without the contact shade, which only fits the other point of view
+const plainLight = on => { if (on) { usual = [U.uExp.value, U.uShadeOn.value]; U.uExp.value = -1; U.uShadeOn.value = 0; } else [U.uExp.value, U.uShadeOn.value] = usual; };
 function dress(m) {
   if (dressed.has(m)) return m; dressed.add(m);
-  const before = m.onBeforeCompile, own = Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey') ? m.customProgramCacheKey.bind(m) : null, pile = !!m.userData.pile, crease = !!m.userData.crease, basic = !!m.isMeshBasicMaterial;
+  const before = m.onBeforeCompile, own = Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey') ? m.customProgramCacheKey.bind(m) : null, pile = !!m.userData.pile, crease = !!m.userData.crease, basic = !!(m.isMeshBasicMaterial || m.isShaderMaterial); if (m.isShaderMaterial) m.userData.plain = plainLight;
   m.onBeforeCompile = (s, r) => { if (own) before.call(m, s, r); basic ? patchPlain(s) : patchLit(s, pile, crease); }; m.customProgramCacheKey = () => 'room' + (own ? own() : '') + (pile ? 'pile' : '') + (crease ? 'crease' : ''); m.needsUpdate = true; return m;
 }
 const swap = (s, a, b) => { if (!s.includes(a)) console.warn('Room: shader piece not found', a); return s.replace(a, b); };

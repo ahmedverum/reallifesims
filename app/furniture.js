@@ -350,7 +350,7 @@ let mirroring = false;
 function looking(w, h) {   // glass that really mirrors: the room is drawn once more as seen from behind the glass, only while the glass is in view
   const V = () => new V3(), P = V(), N = V(), E = V(), d = V(), look = V(), R = new THREE.Matrix4(), T = new THREE.Matrix4(), plane = new THREE.Plane(), cut = new THREE.Vector4(), q = new THREE.Vector4(), size = new THREE.Vector2(), cam = new THREE.PerspectiveCamera(), rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 2 });
   const m = new THREE.ShaderMaterial({ uniforms: { seen: { value: rt.texture }, T: { value: T } }, vertexShader: 'uniform mat4 T; varying vec4 q; void main() { q = T * vec4(position, 1.); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: 'uniform sampler2D seen; varying vec4 q; void main() { vec4 c = texture2DProj(seen, q); gl_FragColor = vec4(mix(vec3(.42, .46, .48), c.rgb * vec3(.91, .935, .925), c.a), 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
+    fragmentShader: '#include <common>\nuniform sampler2D seen; varying vec4 q; void main() { vec4 c = texture2DProj(seen, q); gl_FragColor = vec4(mix(vec3(.42, .46, .48), c.rgb * vec3(.91, .935, .925), c.a), 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
   const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.userData.noShadow = true; o.geometry.addEventListener('dispose', () => rt.dispose());
   o.onBeforeRender = (r, scene, view) => {
     if (mirroring || scene.overrideMaterial || !view.isPerspectiveCamera) return;
@@ -360,7 +360,7 @@ function looking(w, h) {   // glass that really mirrors: the room is drawn once 
     plane.setFromNormalAndCoplanarPoint(N, P).applyMatrix4(cam.matrixWorldInverse); cut.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant); const e = cam.projectionMatrix.elements;   // leave out whatever stands behind the glass
     q.set((Math.sign(cut.x) + e[8]) / e[0], (Math.sign(cut.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); cut.multiplyScalar(2 / cut.dot(q)); e[2] = cut.x; e[6] = cut.y; e[10] = cut.z + 1; e[14] = cut.w;
     const old = r.getRenderTarget(), auto = r.shadowMap.autoUpdate; if (old) size.set(old.width, old.height); else r.getDrawingBufferSize(size); size.multiplyScalar(Math.min(1, 1280 / Math.max(size.x, size.y))).round(); if (rt.width !== size.x || rt.height !== size.y) rt.setSize(size.x, size.y);
-    mirroring = true; o.visible = false; r.shadowMap.autoUpdate = false; try { r.setRenderTarget(rt); if (!r.autoClear) r.clear(); r.render(scene, cam); } finally { r.setRenderTarget(old); r.shadowMap.autoUpdate = auto; o.visible = true; mirroring = false; }
+    mirroring = true; o.visible = false; r.shadowMap.autoUpdate = false; m.userData.plain?.(true); try { r.setRenderTarget(rt); if (!r.autoClear) r.clear(); r.render(scene, cam); } finally { r.setRenderTarget(old); r.shadowMap.autoUpdate = auto; o.visible = true; mirroring = false; m.userData.plain?.(false); }
   };
   return o;
 }
