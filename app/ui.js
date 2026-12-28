@@ -182,6 +182,12 @@ doing.removeOutfit = el => {
   if (here === 'outfit') location.hash = '#outfits'; else redrawSaved();
   say('Removed', 'Undo', () => { mine.splice(at, 0, gone); write('rl.outfits', mine); stale.add('outfits'); redrawSaved(); });
 };
+function saveOutfit(c) {   // into the saved list, from the builder or from the inspo screen
+  const now = keyOf(c), twin = DATA.outfits.find(o => keyOf(o) === now), name = k => byId.get(c[k])?.name || '';
+  const o = { id: 'mine-' + Date.now().toString(36), name: twin?.name || `${name(c.jacket ? 'jacket' : 'top')}, ${lower(name('trousers'))}`, note: twin?.note || '', when: twin?.when || [], top: c.top, trousers: c.trousers, shoes: c.shoes, added: Date.now() };
+  if (c.jacket) o.jacket = c.jacket; mine.push(o); if (!write('rl.outfits', mine)) { mine.pop(); say('There is no room left to save this.'); return null; }
+  stale.add('outfits'); return o;
+}
 const redrawSaved = () => { if (here === 'outfits') drawOutfits(); if (here === 'builder') builder.redraw(); };
 stale.add('outfits');
 screens.outfits = { el: $('#s-outfits'), title: 'Outfits', open() { if (stale.has('outfits')) drawOutfits(); } };
@@ -209,10 +215,13 @@ doing.buildOutfit = () => { builder.load(outfit); location.hash = '#builder'; };
 for (const b of $$('.step')) b.innerHTML = b.dataset.by < 0 ? CHEVRON.left : CHEVRON.right;
 
 /* ================= making a new picture (the helper, see docs/WARDROBE.md) ================= */
-async function askHelper({ top, jacket, trousers, shoes }) {
-  const h = window.HELPER; let answer;
-  try { if (!(await (await fetch(h.url + '/ping', { signal: AbortSignal.timeout(4000) })).json()).ok) throw 0; }
+async function helper() {   // its address, if it is running
+  const h = window.HELPER;
+  try { if (!(await (await fetch(h.url + '/ping', { signal: AbortSignal.timeout(4000) })).json()).ok) throw 0; return h; }
   catch { throw new Error('To make new pictures, open this page by double-clicking "start" in its folder.'); }
+}
+async function askHelper({ top, jacket, trousers, shoes }) {
+  const h = await helper(); let answer;
   try {
     answer = await (await fetch(h.url + '/see', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Room-Token': h.token }, body: JSON.stringify({ top, jacket: jacket || null, trousers, shoes }), signal: AbortSignal.timeout(420000) })).json();
   } catch (e) { throw new Error(e.name === 'TimeoutError' ? 'This one took too long, so it was stopped. Try again in a little while.' : 'The picture did not come through. Try again.'); }
@@ -484,10 +493,7 @@ const builder = (() => {
     for (const li of $$('li', shelf)) { const from = (was[li.dataset.id] ?? li.offsetLeft) - li.offsetLeft; if (from) li.animate([{ transform: `translateX(${from}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3, 0, .1, 1)' }); }
   }
   doing.save = () => {
-    const now = keyOf(combo), twin = DATA.outfits.find(o => keyOf(o) === now), name = k => byId.get(combo[k])?.name || '';
-    const o = { id: 'mine-' + Date.now().toString(36), name: twin?.name || `${name(combo.jacket ? 'jacket' : 'top')}, ${lower(name('trousers'))}`, note: twin?.note || '', when: twin?.when || [], top: combo.top, trousers: combo.trousers, shoes: combo.shoes, added: Date.now() };
-    if (combo.jacket) o.jacket = combo.jacket; mine.push(o); if (!write('rl.outfits', mine)) { mine.pop(); return say('There is no room left to save this.'); }
-    stale.add('outfits'); shelf.scrollLeft = 0; drawShelf(); drawAsk(); if (!calm.matches) fly(shelf.firstElementChild, o);
+    const o = saveOutfit(combo); if (!o) return; shelf.scrollLeft = 0; drawShelf(); drawAsk(); if (!calm.matches) fly(shelf.firstElementChild, o);
   };
   function fly(li, o) {   // the card shrinks and flies to its place on the shelf, on a curve
     const from = card.getBoundingClientRect(), to = $('.mini', li).getBoundingClientRect(), x = to.left - from.left, y = to.top - from.top, el = document.createElement('div');
@@ -527,9 +533,15 @@ const builder = (() => {
     else if (fresh && !calm.matches) ['top', 'trousers', 'shoes'].map(k => racks[k === 'top' ? upper : k]).forEach((r, i) => { r.fan.set(0); setTimeout(() => { r.fan.goal = 1; run(); }, 60 + i * 80); });   // the covers fan out from the middle
     draw();
   }
-  return { open, load, put, key, redraw() { drawShelf(); drawAsk(); } };
+  function show(o) { load(o); later = !!photoFor(combo); }   // opens with the photo if there is one, and otherwise with the button and its price
+  return { open, load, show, put, key, redraw() { drawShelf(); drawAsk(); } };
 })();
 screens.builder = { el: $('#s-builder'), title: 'Outfit builder', open: (id, fresh) => builder.open(fresh) };
+
+/* ---------- inspo: app/inspo.js ---------- */
+const inspo = window.Inspo?.({ el: $('#s-inspo'), doing, esc, calm, say, pieces, byId, srcOf, drawn, widthOf, laidOut, CARD, helper, gone: () => all.filter(p => p.hidden).map(p => p.id),
+  save: saveOutfit, saved: m => mine.some(o => keyOf(o) === keyOf(m)), onMe(m) { builder.show(m); location.hash = '#builder'; } });
+if (inspo) screens.inspo = { el: $('#s-inspo'), title: 'Inspo', ...inspo };
 
 /* ================= 4. clothes ================= */
 let tab = 'all', query = '';

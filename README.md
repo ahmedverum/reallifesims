@@ -24,7 +24,7 @@ Claude then tells you which photos to take and where to put them.
 
 **The photos decide how good it gets.** Daylight, one piece of clothing per photo, the same spot and the same angle every time. For the room: every corner, then close-ups. Ten extra minutes here is worth more than anything Claude can do afterwards.
 
-**What it costs:** about 7 US cents for each piece of clothing and 18 cents for each picture of you in an outfit. Thirty pieces and twenty outfits come to about US$6, or US$10 with some do-overs. The 3D room is free.
+**What it costs:** about 7 US cents for each piece of clothing, 18 cents for each picture of you in an outfit and 1 cent to match an inspo picture. Thirty pieces and twenty outfits come to about US$6, or US$10 with some do-overs. The 3D room is free.
 
 **It stays yours.** Everything about you goes in the folder `my`, on your computer. Git ignores that folder, so it never lands on GitHub. Photos only go to OpenAI, and only when a picture is made or compared.
 
@@ -154,6 +154,7 @@ Look at them. Work out the plan of the room, then ask only for the numbers you r
 >
 > - **Outfits**: what I'd wear, on you.
 > - **Builder**: flick through your clothes and see any mix on you.
+> - **Inspo**: drop in a picture you like and it finds the closest thing you own.
 > - **Room**: drag the furniture around, or walk through it.
 >
 > Bought something new? Take a photo and tell me "add this".

@@ -187,6 +187,32 @@ h1 ~ .facts { margin-top: 28px; }
 @media (hover: none) { .shelf .quiet { opacity: 1; } }
 .flying { position: fixed; z-index: 35; transform-origin: 0 0; pointer-events: none; }
 
+/* ---------- inspo: a picture goes in, an outfit comes out. The storm in between is app/storm.js ---------- */
+html[data-at=inspo] { scrollbar-gutter: auto; }
+html.snowing { overflow: hidden; }
+.storm { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.storm.front { z-index: 5; }
+[data-at=inspo] .head, [data-at=inspo] .head a { transition: color 900ms; }
+.snowing .head { background: none; }
+.dusk .head a { color: rgba(255, 255, 255, .66); }
+.dusk .head a:hover, .dusk .head a[aria-current] { color: #fff; }
+.inspo-ask { position: relative; z-index: 1; min-height: calc(100dvh - var(--head)); padding: 0 var(--edge) var(--head); display: grid; align-content: center; justify-items: center; gap: 20px; text-align: center; transition: opacity 450ms; }
+.inspo-ask.gone { opacity: 0; pointer-events: none; }
+.inspo-ask .drop { height: min(60vh, 560px, (100vw - 2 * var(--edge)) * 4 / 3); aspect-ratio: 3 / 4; background: rgba(240, 240, 240, .82); }
+.inspo-ask .drop.over { background: rgba(226, 228, 231, .92); }
+.inspo-ask .drop p { margin: 8px 0 28px; }
+.inspo-ask .btn { display: inline-block; line-height: 46px; }
+.inspo-ask .drop:hover .btn { background: var(--ink); color: var(--paper); }
+.inspo-ask > p { max-width: 44ch; text-wrap: balance; }
+.stage.pair { display: flex; align-items: flex-start; justify-content: center; }
+.pair canvas { display: block; height: var(--h); }
+.inspo-card { position: relative; isolation: isolate; flex: none; height: var(--h); aspect-ratio: 110 / 214; }
+#s-inspo .info { position: relative; z-index: 6; transition: opacity 900ms; }
+#s-inspo .wait .pair { visibility: hidden; }
+#s-inspo .mute .info { opacity: 0; pointer-events: none; transition: none; }
+#s-inspo .btn.wide { margin-top: 32px; }
+#s-inspo .facts a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
 /* ---------- clothes ---------- */
 .tools { display: flex; align-items: center; gap: 28px; }
 #search { width: 200px; height: 40px; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 0; appearance: none; transition: border-color 120ms; }
@@ -316,6 +342,7 @@ input[type=range]::-webkit-slider-thumb { appearance: none; width: 14px; height:
   .info { padding-top: 24px; }
   .info .switch { margin: -65px auto 33px; position: relative; }   /* between the two arrows */
   .stage.builder { height: auto; padding-bottom: 48px; }
+  .stage.pair { padding-top: 8px; }
   .tools { width: 100%; justify-content: space-between; }
   #search { flex: 1; width: auto; }
   .panel { border-left: 0; }
