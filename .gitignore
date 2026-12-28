@@ -1,0 +1,14 @@
+# Everything personal lives in my/ and stays on your computer
+/my/*
+!/my/README.txt
+/.venv/
+/tools/textures/out/
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db
+*.HEIC
+*.heic
+*.env
+*.key

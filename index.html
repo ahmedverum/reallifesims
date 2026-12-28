@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outfits</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app/style.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+
+<header class="head">
+  <nav aria-label="Screens">
+    <a href="#outfits">Outfits</a>
+    <a href="#builder">Builder</a>
+    <a href="#clothes">Clothes</a>
+    <a href="#room">Room</a>
+  </nav>
+</header>
+
+<main>
+  <section id="s-outfits" hidden>
+    <div class="bar">
+      <div class="tabs" id="whens" role="group" aria-label="Occasion"></div>
+      <div class="switch" role="group" aria-label="Show the outfits"></div>
+    </div>
+    <ul class="grid looks" id="looks"></ul>
+  </section>
+
+  <section id="s-outfit" class="detail" hidden>
+    <div class="stage">
+      <button class="step" data-do="stepOutfit" data-by="-1" aria-label="Previous outfit"></button>
+      <div class="frame look" id="outfitPic"></div>
+      <button class="step" data-do="stepOutfit" data-by="1" aria-label="Next outfit"></button>
+    </div>
+    <div class="info">
+      <div class="switch" role="group" aria-label="Show the outfit"></div>
+      <div id="outfitInfo"></div>
+    </div>
+  </section>
+
+  <section id="s-builder" class="detail" hidden>
+    <div class="stage builder" id="racks">
+      <div class="card" id="card">
+        <div class="rack" data-row="top" role="slider" tabindex="0" aria-label="Top"></div>
+        <div class="rack" data-row="jacket" role="slider" tabindex="0" aria-label="Layer"></div>
+        <div class="rack" data-row="trousers" role="slider" tabindex="0" aria-label="Trousers"></div>
+        <div class="rack" data-row="shoes" role="slider" tabindex="0" aria-label="Shoes"></div>
+        <div class="turn" id="turn" hidden>
+          <div class="face clothes"><div></div><i></i></div>
+          <button class="face photo" data-do="see" aria-label="Back to the clothes"><img alt=""><i></i></button>
+        </div>
+      </div>
+    </div>
+    <div class="info">
+      <h1>Outfit builder</h1>
+      <dl class="facts" id="combo">
+        <div data-row="top"><dt><button data-do="row">Top</button></dt><dd><a></a><span class="quiet">To buy</span></dd></div>
+        <div data-row="jacket"><dt><button data-do="row">Layer</button></dt><dd><a></a><span class="quiet">To buy</span><button class="text quiet" data-do="layerOff">Take it off</button><button class="text" data-do="layerOn">Add a layer</button></dd></div>
+        <div data-row="trousers"><dt><button data-do="row">Trousers</button></dt><dd><a></a><span class="quiet">To buy</span></dd></div>
+        <div data-row="shoes"><dt><button data-do="row">Shoes</button></dt><dd><a></a><span class="quiet">To buy</span></dd></div>
+      </dl>
+      <p class="prose ask" id="ask" aria-live="polite"></p>
+      <button class="btn wide" id="see" data-do="see"><span></span><i class="progress" hidden></i></button>
+      <div class="acts"><button class="btn plain" id="save" data-do="save">Save outfit</button><button class="text" data-do="shuffle">Shuffle</button></div>
+      <div id="saved" hidden><h2>Saved</h2><ul class="shelf" id="shelf"></ul></div>
+    </div>
+  </section>
+
+  <section id="s-clothes" hidden>
+    <div class="bar">
+      <div class="tabs" id="types" role="group" aria-label="Type"></div>
+      <div class="tools">
+        <input type="search" id="search" placeholder="Search" aria-label="Search your clothes" autocomplete="off" spellcheck="false">
+        <button class="text" data-do="addPiece">Add a piece</button>
+      </div>
+    </div>
+    <ul class="grid pieces" id="pieces"></ul>
+    <p class="nothing" id="nothing" hidden></p>
+  </section>
+
+  <section id="s-piece" class="detail" hidden>
+    <div class="stage"><div class="frame piece" id="piecePic"></div></div>
+    <div class="info" id="pieceInfo"></div>
+  </section>
+
+  <section id="s-empty" class="empty" hidden><p id="emptyText"></p></section>
+
+  <section id="s-room" class="room" hidden>
+    <div class="room-view" id="roomView"></div>
+    <p class="room-wait" id="roomWait"></p>
+    <div class="room-side" id="roomSide" hidden>
+      <div class="tabs sheet" role="group" aria-label="Room">
+        <button data-do="roomPanel" data-panel="furniture">Furniture</button>
+        <button data-do="roomPanel" data-panel="layouts">Layouts</button>
+        <button data-do="roomPanel" data-panel="settings">Settings</button>
+      </div>
+      <div class="room-panel sheet" id="roomPanel"></div>
+    </div>
+    <div class="room-tools sheet" id="roomTools" hidden>
+      <button data-do="roomUndo">Undo</button>
+      <button data-do="roomRedo">Redo</button>
+      <button data-do="roomPicture">Picture</button>
+    </div>
+    <div class="room-piece sheet" id="roomPiece" hidden></div>
+    <div class="room-foot" id="roomFoot" hidden>
+      <p class="room-hint" id="roomHint" hidden></p>
+      <div class="tabs sheet" id="roomViews" role="group" aria-label="View"></div>
+    </div>
+    <div class="room-dot" id="roomDot" hidden></div>
+    <div class="room-tip" id="roomTip" hidden></div>
+  </section>
+</main>
+
+<div class="veil" id="veil" hidden></div>
+<aside class="panel" id="panel" aria-label="Piece of clothing" hidden></aside>
+<div class="message" id="message" role="status" hidden></div>
+
+<!-- Files in my/ that are not there yet are simply skipped; the example takes their place. -->
+<script src="my/wardrobe.js"></script>
+<script src="my/outfits/made.js"></script>
+<script src="my/connect.js"></script>
+<script src="app/textures.js"></script>
+<script src="my/textures.js"></script>
+<script src="example/room.js"></script>
+<script src="my/room.js"></script>
+<script src="my/furniture.js"></script>
+<script src="app/furniture.js"></script>
+<script src="app/room.js"></script>
+<script src="app/ui.js"></script>
+</body>
+</html>
